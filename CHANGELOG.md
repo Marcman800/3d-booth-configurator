@@ -2,6 +2,12 @@
 
 Notable changes to Forma Booth Studio, newest first. Dates are when the change set was committed.
 
+## 2026-12-12 — Desktop app fixes
+
+- Windows opened from inside the app (such as **Open review ↗**) now follow the same rules as the main window: outside links open in the default browser and closing with unsaved changes asks first.
+- On macOS the app no longer opens a window before its local server is ready, or a second window at launch.
+- Opening the app while it is already running now just focuses the open window, instead of possibly showing a "port in use" error.
+
 ## 2026-11-26 — Desktop app prototype
 
 - **Desktop app.** `npm run desktop` opens Forma in its own window (Electron), and `npm run desktop:package` builds an unsigned app for the current platform in `out/`. The app runs the existing local server inside itself on port 4874, saves projects in the system's app-data folder, and adds **File → Show Saved Projects Folder** and an unsaved-changes prompt on close. Not yet signed, notarised or auto-updating.

@@ -9,7 +9,11 @@ import {join} from 'node:path';
 const PORT = Number(process.env.FORMA_DESKTOP_PORT || 4874);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 
-if (!app.requestSingleInstanceLock()) app.quit();
+// app.exit, not app.quit: quit is asynchronous, so a second copy would still run its startup and hit the busy port.
+if (!app.requestSingleInstanceLock()) app.exit(0);
+
+// Windows may only open once the server is listening; macOS fires 'activate' at launch, before that.
+let serverReady = false;
 
 // Saved projects live in the platform's app-data folder (e.g. ~/Library/Application Support/Forma Booth Studio/data on
 // macOS), never inside the app bundle. FORMA_DATA can still point somewhere else, e.g. an existing .local-data folder.
@@ -35,6 +39,8 @@ function harden(win) {
     openOutside(url);
     return {action: 'deny'};
   });
+  // Popups the handler above allows are created by Electron, not createWindow, so they need the same rules.
+  webContents.on('did-create-window', child => harden(child));
   webContents.on('will-navigate', (event, url) => { if (!isAppUrl(url)) { event.preventDefault(); openOutside(url); } });
   // The page asks before closing with unsaved changes. Browsers show their own prompt; Electron needs one supplied.
   webContents.on('will-prevent-unload', event => {
@@ -75,11 +81,11 @@ function buildMenu() {
 
 app.on('second-instance', () => {
   const [win] = BrowserWindow.getAllWindows();
-  if (win) { if (win.isMinimized()) win.restore(); win.focus(); } else createWindow();
+  if (win) { if (win.isMinimized()) win.restore(); win.focus(); } else if (serverReady) createWindow();
 });
 app.on('web-contents-created', (_e, contents) => contents.on('will-attach-webview', e => e.preventDefault()));
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('activate', () => { if (app.isReady() && !BrowserWindow.getAllWindows().length) createWindow(); });
+app.on('activate', () => { if (serverReady && !BrowserWindow.getAllWindows().length) createWindow(); });
 
 app.whenReady().then(async () => {
   try {
@@ -92,6 +98,7 @@ app.whenReady().then(async () => {
     app.exit(1);
     return;
   }
+  serverReady = true;
   buildMenu();
-  createWindow();
+  if (!BrowserWindow.getAllWindows().length) createWindow();
 });
