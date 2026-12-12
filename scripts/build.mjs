@@ -2,7 +2,7 @@
 //   node scripts/build.mjs          production build (minified)
 //   node scripts/build.mjs --watch  dev loop: rebuild on save and restart the server when its code changes
 import * as esbuild from 'esbuild';
-import {rm} from 'node:fs/promises';
+import {readdir, rm} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
@@ -21,6 +21,16 @@ const options = {
   minify: !watch,
   sourcemap: watch ? 'inline' : false,
   logLevel: 'info',
+  metafile: watch,
+  // Watch rebuilds write newly hashed chunks; delete the ones this build no longer references.
+  plugins: watch ? [{name: 'prune-chunks', setup(build) {
+    build.onEnd(async result => {
+      if (!result.metafile) return;
+      const keep = new Set(Object.keys(result.metafile.outputs).map(path => path.split('/').pop()));
+      const old = (await readdir(root + 'dist/chunks').catch(() => [])).filter(name => !keep.has(name));
+      await Promise.all(old.map(name => rm(root + 'dist/chunks/' + name, {force: true})));
+    });
+  }}] : [],
 };
 
 // Hashed chunk names change between builds; clear the old ones so dist/ doesn't accumulate them.

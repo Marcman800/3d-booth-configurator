@@ -7,6 +7,10 @@ Notable changes to Forma Booth Studio, newest first. Dates are when the change s
 - Windows opened from inside the app (such as **Open review ↗**) now follow the same rules as the main window: outside links open in the default browser and closing with unsaved changes asks first.
 - On macOS the app no longer opens a window before its local server is ready, or a second window at launch.
 - Opening the app while it is already running now just focuses the open window, instead of possibly showing a "port in use" error.
+- The unsaved-changes prompt now says **Leave anyway**, since it also appears on reload.
+- A request for a missing app file or chunk now gets 404 instead of a 400 that showed the file's path on disk.
+- `npm run dev` deletes chunk files a rebuild no longer uses, so `dist/chunks/` doesn't fill up.
+- CI only cancels superseded pull-request runs; every push to `main` now gets a result.
 
 ## 2026-11-26 — Desktop app prototype
 

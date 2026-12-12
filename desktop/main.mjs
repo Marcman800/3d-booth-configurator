@@ -45,10 +45,10 @@ function harden(win) {
   // The page asks before closing with unsaved changes. Browsers show their own prompt; Electron needs one supplied.
   webContents.on('will-prevent-unload', event => {
     const choice = dialog.showMessageBoxSync(win, {
-      type: 'warning', buttons: ['Stay', 'Close anyway'], defaultId: 0, cancelId: 0,
-      message: 'This project has unsaved changes.', detail: 'Close anyway to discard them, or stay and save first.',
+      type: 'warning', buttons: ['Stay', 'Leave anyway'], defaultId: 0, cancelId: 0,
+      message: 'This project has unsaved changes.', detail: 'Leave anyway to discard them (this closes or reloads the window), or stay and save first.',
     });
-    if (choice === 1) event.preventDefault(); // preventDefault here ignores the page's beforeunload and closes.
+    if (choice === 1) event.preventDefault(); // preventDefault here ignores the page's beforeunload and leaves.
   });
 }
 
