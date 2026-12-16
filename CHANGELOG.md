@@ -2,6 +2,12 @@
 
 Notable changes to Forma Booth Studio, newest first. Dates are when the change set was committed.
 
+## 2026-12-16 — Review follow-ups
+
+- `npm run dev` keeps the previous build's chunks for one more rebuild, so exporting a PDF from a tab opened before the rebuild still works.
+- CI gives each push its own concurrency group, so a burst of pushes to `main` no longer cancels the waiting run.
+- The server also returns 404 if a file disappears between being found and being read.
+
 ## 2026-12-12 — Desktop app fixes
 
 - Windows opened from inside the app (such as **Open review ↗**) now follow the same rules as the main window: outside links open in the default browser and closing with unsaved changes asks first.

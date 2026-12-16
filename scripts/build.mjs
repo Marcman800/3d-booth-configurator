@@ -22,13 +22,16 @@ const options = {
   sourcemap: watch ? 'inline' : false,
   logLevel: 'info',
   metafile: watch,
-  // Watch rebuilds write newly hashed chunks; delete the ones this build no longer references.
+  // Watch rebuilds write newly hashed chunks; delete old ones, but keep the previous build's chunks, which a tab opened
+  // before this rebuild may still import (e.g. the PDF library on first export).
   plugins: watch ? [{name: 'prune-chunks', setup(build) {
+    let previous = new Set();
     build.onEnd(async result => {
       if (!result.metafile) return;
-      const keep = new Set(Object.keys(result.metafile.outputs).map(path => path.split('/').pop()));
-      const old = (await readdir(root + 'dist/chunks').catch(() => [])).filter(name => !keep.has(name));
+      const current = new Set(Object.keys(result.metafile.outputs).map(path => path.split('/').pop()));
+      const old = (await readdir(root + 'dist/chunks').catch(() => [])).filter(name => !current.has(name) && !previous.has(name));
       await Promise.all(old.map(name => rm(root + 'dist/chunks/' + name, {force: true})));
+      previous = current;
     });
   }}] : [],
 };

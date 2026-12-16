@@ -84,7 +84,7 @@ flowchart TD
 | `desktop/main.mjs` | Electron desktop prototype (`package.json` `main`). Imports `server.mjs` in-process on fixed port 4874 (a stable origin keeps the IndexedDB draft), sets `FORMA_DATA` to the app-data folder, waits on the server's exported `listening` promise, and opens a sandboxed, context-isolated window. Same-origin popups open as app windows, other links in the default browser; it supplies the unsaved-changes prompt Electron doesn't show. |
 | `scripts/package-desktop.mjs` | Packages the desktop app with `@electron/packager` from an allowlist (root modules minus tests, `desktop/`, `dist/`, `examples/`, `node_modules/three`). Unsigned. |
 | `scripts/build.mjs` | esbuild options shared by `npm run build` and the `npm run dev` watch loop. |
-| `.github/workflows/ci.yml` | GitHub Actions workflow: `npm ci`, `npm test`, then `npm run build` on Node 22 and 24, on pushes and pull requests. Superseded runs are cancelled. |
+| `.github/workflows/ci.yml` | GitHub Actions workflow: `npm ci`, `npm test`, then `npm run build` on Node 22 and 24, on pushes and pull requests. Superseded pull-request runs are cancelled. |
 | `.github/dependabot.yml` | Weekly grouped npm update PRs and monthly GitHub Actions updates. |
 | `README.md` | User-facing product features, quick start, print assumptions, limitations and workflows. |
 | `CHANGELOG.md` | Dated summary of user-visible and developer-relevant changes. Add an entry with each change set. |
